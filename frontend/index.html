@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ArchiveCracker | Hacker Terminal</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="scanlines"></div>
+
+    <div class="app-wrapper">
+      <header class="header">
+        <div class="header-glitch" data-text="BRUTE-FORCE ATTACK">
+          BRUTE-FORCE ATTACK
+        </div>
+        <p class="header-sub">
+          <span class="blink">▮</span>
+          Advanced Password Recovery Tool &nbsp;|&nbsp; ZIP · 7Z · RAR
+          <span class="blink">▮</span>
+        </p>
+        <div class="header-status">
+          <span class="dot" id="conn-dot"></span>
+          <span id="conn-label">CONNECTING…</span>
+        </div>
+      </header>
+
+      <main class="grid">
+        <section class="panel" id="panel-config">
+          <div class="step" id="step-upload">
+            <div class="step-header">
+              <span class="step-num">01</span>
+              <span class="step-title">TARGET FILE</span>
+            </div>
+
+            <div class="drop-zone" id="drop-zone">
+              <div class="drop-icon">⛊</div>
+              <p>Uploads file</p>
+              <p class="drop-sub">or click to browse</p>
+              <p class="drop-sub">.zip · .7z · .rar — max 500 MB</p>
+              <input
+                type="file"
+                id="file-input"
+                accept=".zip,.7z,.rar,.tar,.gz,.tgz,.bz2,.xz,.wim,.001"
+                hidden
+              />
+            </div>
+
+            <div class="file-info hidden" id="file-info">
+              <div class="fi-row">
+                <span>FILE</span><span id="fi-name"></span>
+              </div>
+              <div class="fi-row">
+                <span>SIZE</span><span id="fi-size"></span>
+              </div>
+              <div class="fi-row">
+                <span>TYPE</span><span id="fi-type"></span>
+              </div>
+              <div class="fi-row">
+                <span>JOB ID</span><span id="fi-job" class="mono-small"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step" id="step-mode">
+            <div class="step-header">
+              <span class="step-num">02</span>
+              <span class="step-title">SETTING MODE</span>
+            </div>
+
+            <div class="mode-tabs">
+              <button class="mode-tab active" data-mode="bruteforce">
+                BRUTE-FORCE
+              </button>
+              <button class="mode-tab" data-mode="wordlist">WORDLIST</button>
+            </div>
+
+            <div class="mode-panel" id="mode-bruteforce">
+              <div class="opt-group">
+                <label class="opt-label">CHARACTER SET</label>
+                <div class="checkboxes">
+                  <label class="cb"
+                    ><input type="checkbox" id="cb-lower" checked /><span
+                      >a–z</span
+                    ></label
+                  >
+                  <label class="cb"
+                    ><input type="checkbox" id="cb-upper" /><span
+                      >A–Z</span
+                    ></label
+                  >
+                  <label class="cb"
+                    ><input type="checkbox" id="cb-digits" checked /><span
+                      >0–9</span
+                    ></label
+                  >
+                  <label class="cb"
+                    ><input type="checkbox" id="cb-special" /><span
+                      >!@#…</span
+                    ></label
+                  >
+                </div>
+                <input
+                  type="text"
+                  id="custom-chars"
+                  class="inp"
+                  placeholder="Nhập các kí tự khác (nếu có) ......."
+                />
+              </div>
+
+              <div class="opt-group range-group">
+                <div class="range-item">
+                  <label class="opt-label">MIN LENGTH</label>
+                  <input
+                    type="number"
+                    id="min-len"
+                    class="inp num-inp"
+                    value="1"
+                    min="1"
+                    max="12"
+                  />
+                </div>
+                <div class="range-sep">→</div>
+                <div class="range-item">
+                  <label class="opt-label">MAX LENGTH</label>
+                  <input
+                    type="number"
+                    id="max-len"
+                    class="inp num-inp"
+                    value="4"
+                    min="1"
+                    max="12"
+                  />
+                </div>
+              </div>
+
+              <div class="opt-group">
+                <label class="opt-label">START FROM VALUE</label>
+                <input
+                  type="text"
+                  id="start-value"
+                  class="inp"
+                  placeholder="Nhập giá trị bắt đầu (nếu có) ......."
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="combo-preview" id="combo-preview">
+                Estimated combinations: <strong id="combo-count">—</strong>
+              </div>
+            </div>
+
+            <div class="mode-panel hidden" id="mode-wordlist">
+              <div class="drop-zone small" id="wl-drop-zone">
+                <p>Upload Files (.txt)</p>
+                <p class="drop-sub">or click to browse</p>
+                <input type="file" id="wl-input" accept=".txt" hidden />
+              </div>
+              <div class="file-info hidden" id="wl-info">
+                <div class="fi-row">
+                  <span>FILE</span><span id="wl-name"></span>
+                </div>
+                <div class="fi-row">
+                  <span>SIZE</span><span id="wl-size"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step" id="step-launch">
+            <div class="step-header">
+              <span class="step-num">03</span>
+              <span class="step-title">EXECUTE</span>
+            </div>
+            <button class="btn-crack" id="btn-crack" disabled>
+              <span class="btn-icon">⚡</span> ATTACK FILE
+            </button>
+            <button class="btn-stop hidden" id="btn-stop">
+              <span class="btn-icon">■</span> STOP ATTACK
+            </button>
+            <div class="backup-actions">
+              <button class="btn-backup" id="btn-backup" type="button" disabled>
+                <span class="btn-icon">⇩</span> EXPORT
+              </button>
+              <button class="btn-import" id="btn-import" type="button">
+                <span class="btn-icon">⇧</span> IMPORT
+              </button>
+              <input
+                type="file"
+                id="backup-input"
+                accept=".zip,.ystbackup"
+                hidden
+              />
+            </div>
+            <p class="reset-note">
+              Backup giữ data đang check để import chạy tiếp.
+            </p>
+
+            <button class="btn-reset" id="btn-reset" type="button">
+              <span class="btn-icon">↻</span> RESET CLEAN
+            </button>
+            <p class="reset-note">
+              Dừng các tiến trình dữ liệu cục bộ của trình duyệt.
+            </p>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-output">
+          <div class="stats-bar">
+            <div class="stat">
+              <div class="stat-val" id="stat-tried">0</div>
+              <div class="stat-lbl">TRIED</div>
+            </div>
+            <div class="stat">
+              <div class="stat-val" id="stat-speed">0</div>
+              <div class="stat-lbl">P/S</div>
+            </div>
+            <div class="stat">
+              <div class="stat-val" id="stat-elapsed">0s</div>
+              <div class="stat-lbl">ELAPSED</div>
+            </div>
+            <div class="stat">
+              <div class="stat-val" id="stat-len">—</div>
+              <div class="stat-lbl">CUR LEN</div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-bar" id="progress-bar"></div>
+            <span class="progress-label" id="progress-label">IDLE</span>
+          </div>
+
+          <div class="current-pw">
+            <span class="cw-label">TESTING ›</span>
+            <span class="cw-value" id="current-pw">—</span>
+          </div>
+
+          <div class="result-banner hidden" id="result-banner">
+            <div class="rb-title" id="rb-title">PASSWORD FOUND!</div>
+            <div class="rb-password" id="rb-password"></div>
+            <div class="rb-meta" id="rb-meta"></div>
+            <button class="btn-copy" id="btn-copy">⎘ COPY PASSWORD</button>
+          </div>
+
+          <div class="terminal" id="terminal">
+            <div class="term-header">
+              <span class="term-dot red"></span>
+              <span class="term-dot yellow"></span>
+              <span class="term-dot green"></span>
+              <span class="term-title">SYSTEM LOG</span>
+            </div>
+            <div class="term-body" id="term-body">
+              <div class="term-line sys">System initializing…</div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>⚠ FOR EDUCATIONAL & AUTHORIZED USE ONLY ⚠</span>
+      </footer>
+    </div>
+
+    <script src="/vendor/socket.io.min.js"></script>
+    <script>
+      if (typeof window.io !== "function") {
+        document.write(
+          '<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"><\/script>',
+        );
+      }
+    </script>
+    <script src="/app.js"></script>
+  </body>
+</html>

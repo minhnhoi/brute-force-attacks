@@ -1,0 +1,70 @@
+{
+  "name": "yst-adaptive-tools-electron",
+  "version": "4.0.0",
+  "description": "Desktop Electron wrapper for local archive recovery workflow.",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "electron .",
+    "start": "electron .",
+    "pack": "electron-builder --dir --x64",
+    "dist": "electron-builder --win --x64",
+    "dist:portable": "electron-builder --win portable --x64",
+    "dist:nsis": "electron-builder --win nsis --x64",
+    "prepare:socket": "node scripts/copy-socket-client.js",
+    "postinstall": "node scripts/copy-socket-client.js"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.yst.adaptive.tools",
+    "productName": "YSt Adaptive Tools",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "frontend/**/*",
+      "backend/**/*",
+      "backend_dist/**/*",
+      "engine/**/*",
+      "wordlists/**/*",
+      "logs/**/*",
+      "README*.md",
+      "README*.txt",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false,
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "YSt Adaptive Tools"
+    }
+  },
+  "author": "Minh",
+  "dependencies": {
+    "socket.io-client": "^4.7.5"
+  }
+}

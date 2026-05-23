@@ -1,0 +1,4037 @@
+/* ════════════════════════════════════════════════════════════════
+   BRUTE-FORCE ATTACK — Hacker / Terminal Theme
+   ════════════════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #000d00;
+  --bg2: #020f02;
+  --panel: #050f05;
+  --border: #0f3f0f;
+  --border-hi: #00ff41;
+  --green: #00ff41;
+  --green-dim: #00aa29;
+  --green-dark: #004d12;
+  --green-glow: #00ff4155;
+  --amber: #ffb000;
+  --red: #ff2020;
+  --cyan: #00eeff;
+  --text: #b0ffb0;
+  --text-dim: #4a8a4a;
+  --text-muted: #2a5a2a;
+  --font-mono: "Share Tech Mono", "Courier New", monospace;
+  --font-title: "Orbitron", monospace;
+  --radius: 4px;
+  --glow: 0 0 8px var(--green), 0 0 20px var(--green-glow);
+  --glow-sm: 0 0 4px var(--green);
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-x: hidden;
+}
+
+#matrix-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.15) 2px,
+    rgba(0, 0, 0, 0.15) 4px
+  );
+}
+
+.app-wrapper {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 16px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  padding: 24px 0 16px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.header-glitch {
+  font-family: var(--font-title);
+  font-size: clamp(28px, 5vw, 52px);
+  font-weight: 900;
+  color: var(--green);
+  text-shadow: var(--glow);
+  letter-spacing: 0.15em;
+  position: relative;
+  display: inline-block;
+  animation: glitch-anim 4s infinite;
+}
+.header-glitch::before,
+.header-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+.header-glitch::before {
+  color: var(--cyan);
+  text-shadow: -2px 0 var(--cyan);
+  animation: glitch-before 4s infinite;
+  clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+}
+.header-glitch::after {
+  color: var(--red);
+  text-shadow: 2px 0 var(--red);
+  animation: glitch-after 4s infinite;
+  clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+}
+
+@keyframes glitch-anim {
+  0%,
+  90%,
+  100% {
+    transform: none;
+  }
+  92% {
+    transform: skew(-1deg);
+  }
+  94% {
+    transform: skew(1deg);
+  }
+}
+@keyframes glitch-before {
+  0%,
+  89%,
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+  90% {
+    transform: translate(-3px, 0);
+    opacity: 0.9;
+  }
+  93% {
+    transform: translate(3px, 0);
+    opacity: 0.7;
+  }
+  96% {
+    transform: none;
+    opacity: 0;
+  }
+}
+@keyframes glitch-after {
+  0%,
+  91%,
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+  92% {
+    transform: translate(3px, 1px);
+    opacity: 0.9;
+  }
+  95% {
+    transform: translate(-3px, -1px);
+    opacity: 0.7;
+  }
+  97% {
+    transform: none;
+    opacity: 0;
+  }
+}
+
+.header-sub {
+  margin-top: 8px;
+  color: var(--text-dim);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.header-status {
+  position: absolute;
+  top: 24px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: background 0.3s;
+}
+.dot.connected {
+  background: var(--green);
+  box-shadow: var(--glow-sm);
+}
+.dot.disconnected {
+  background: var(--red);
+}
+
+.blink {
+  animation: blink-anim 1s step-end infinite;
+}
+@keyframes blink-anim {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 16px;
+  flex: 1;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: inset 0 0 30px rgba(0, 255, 65, 0.03);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.step-num {
+  font-family: var(--font-title);
+  font-size: 10px;
+  color: var(--green-dim);
+  padding: 2px 6px;
+  border: 1px solid var(--green-dark);
+  border-radius: 2px;
+}
+.step-title {
+  font-family: var(--font-title);
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: var(--green);
+}
+
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 28px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-dim);
+}
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--green);
+  background: rgba(0, 255, 65, 0.04);
+  color: var(--green);
+  box-shadow:
+    inset 0 0 20px rgba(0, 255, 65, 0.05),
+    var(--glow-sm);
+}
+.drop-zone.small {
+  padding: 16px;
+}
+.drop-icon {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+.drop-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.file-info {
+  background: rgba(0, 255, 65, 0.03);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.fi-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  gap: 8px;
+}
+.fi-row:last-child {
+  border-bottom: none;
+}
+.fi-row > span:first-child {
+  color: var(--text-muted);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  min-width: 54px;
+}
+.fi-row > span:last-child {
+  color: var(--green);
+  text-align: right;
+  word-break: break-all;
+}
+.mono-small {
+  font-size: 9px !important;
+}
+
+.mode-tabs {
+  display: flex;
+  gap: 4px;
+}
+.mode-tab {
+  flex: 1;
+  padding: 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  font-family: var(--font-title);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mode-tab:hover {
+  border-color: var(--green-dim);
+  color: var(--green);
+}
+.mode-tab.active {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(0, 255, 65, 0.06);
+  box-shadow: var(--glow-sm);
+}
+
+.mode-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mode-panel.hidden {
+  display: none;
+}
+
+.opt-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.opt-label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.checkboxes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.cb:hover {
+  border-color: var(--green-dim);
+  color: var(--green);
+}
+.cb input[type="checkbox"] {
+  width: 12px;
+  height: 12px;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+.cb input:checked + span {
+  color: var(--green);
+}
+.cb:has(input:checked) {
+  border-color: var(--green);
+  background: rgba(0, 255, 65, 0.05);
+}
+
+.inp {
+  width: 100%;
+  background: rgba(0, 255, 65, 0.03);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 8px 10px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.inp:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 6px rgba(0, 255, 65, 0.2);
+}
+.inp::placeholder {
+  color: var(--text-muted);
+}
+
+.range-group {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 10px;
+}
+.range-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.range-sep {
+  color: var(--green-dim);
+  padding-bottom: 8px;
+  font-size: 16px;
+}
+.num-inp {
+  text-align: center;
+}
+
+.combo-preview {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 255, 65, 0.02);
+}
+.combo-preview strong {
+  color: var(--amber);
+}
+
+.btn-crack,
+.btn-stop,
+.btn-reset,
+.btn-backup,
+.btn-import {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius);
+  font-family: var(--font-title);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.btn-crack {
+  background: linear-gradient(135deg, #004d12, #006618);
+  border: 1px solid var(--green);
+  color: var(--green);
+  box-shadow: var(--glow-sm);
+}
+.btn-crack:hover:not(:disabled) {
+  background: linear-gradient(135deg, #007a1e, #00a028);
+  box-shadow:
+    var(--glow),
+    0 4px 20px rgba(0, 255, 65, 0.3);
+  transform: translateY(-1px);
+}
+.btn-crack:disabled,
+.btn-backup:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.btn-stop {
+  background: linear-gradient(135deg, #3d0000, #5a0000);
+  border: 1px solid var(--red);
+  color: var(--red);
+  box-shadow: 0 0 6px rgba(255, 32, 32, 0.3);
+}
+.btn-stop:hover {
+  background: linear-gradient(135deg, #660000, #880000);
+  box-shadow: 0 0 12px rgba(255, 32, 32, 0.5);
+}
+.backup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.btn-backup {
+  background: linear-gradient(135deg, #003044, #004a62);
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  box-shadow: 0 0 6px rgba(0, 238, 255, 0.25);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.btn-backup:hover:not(:disabled) {
+  background: linear-gradient(135deg, #004a62, #006c8c);
+  box-shadow: 0 0 12px rgba(0, 238, 255, 0.45);
+}
+.btn-import {
+  background: linear-gradient(135deg, #3d3200, #5c4a00);
+  border: 1px solid var(--amber);
+  color: var(--amber);
+  box-shadow: 0 0 6px rgba(255, 176, 0, 0.25);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.btn-import:hover {
+  background: linear-gradient(135deg, #5c4a00, #806800);
+  box-shadow: 0 0 12px rgba(255, 176, 0, 0.45);
+}
+.btn-reset {
+  background: linear-gradient(135deg, #092609, #0f3f0f);
+  border: 1px solid var(--green-dim);
+  color: var(--green-dim);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.btn-reset:hover {
+  background: linear-gradient(135deg, #0f3f0f, #5a1414);
+  color: var(--green);
+}
+.btn-icon {
+  font-size: 16px;
+}
+
+.stats-bar {
+  display: flex;
+  gap: 8px;
+}
+.stat {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 8px;
+  text-align: center;
+  background: rgba(0, 255, 65, 0.02);
+}
+.stat-val {
+  font-family: var(--font-title);
+  font-size: 18px;
+  color: var(--green);
+  text-shadow: var(--glow-sm);
+  line-height: 1;
+}
+.stat-lbl {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.progress-wrap {
+  position: relative;
+  height: 24px;
+  background: rgba(0, 255, 65, 0.05);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--green-dark), var(--green));
+  box-shadow: 0 0 10px var(--green-glow);
+  transition: width 0.3s ease;
+  position: relative;
+}
+.progress-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  height: 100%;
+  background: white;
+  opacity: 0.6;
+  filter: blur(2px);
+}
+.progress-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.current-pw {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 255, 65, 0.02);
+  min-height: 36px;
+  overflow: hidden;
+}
+.cw-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  letter-spacing: 0.1em;
+}
+.cw-value {
+  font-size: 13px;
+  color: var(--amber);
+  word-break: break-all;
+  text-shadow: 0 0 6px var(--amber);
+  transition: all 0.1s;
+}
+
+.result-banner {
+  border: 2px solid var(--green);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  background: rgba(0, 255, 65, 0.06);
+  box-shadow:
+    var(--glow),
+    inset 0 0 30px rgba(0, 255, 65, 0.05);
+  animation: pulse-border 2s infinite;
+}
+.result-banner.failed {
+  border-color: var(--red);
+  background: rgba(255, 32, 32, 0.05);
+  box-shadow: 0 0 12px rgba(255, 32, 32, 0.3);
+  animation: none;
+}
+@keyframes pulse-border {
+  0%,
+  100% {
+    box-shadow:
+      var(--glow),
+      inset 0 0 30px rgba(0, 255, 65, 0.05);
+  }
+  50% {
+    box-shadow:
+      0 0 20px var(--green),
+      0 0 40px var(--green-glow),
+      inset 0 0 40px rgba(0, 255, 65, 0.08);
+  }
+}
+
+.rb-title {
+  font-family: var(--font-title);
+  font-size: 16px;
+  letter-spacing: 0.2em;
+  color: var(--green);
+  text-shadow: var(--glow);
+  margin-bottom: 12px;
+}
+.result-banner.failed .rb-title {
+  color: var(--red);
+  text-shadow: 0 0 8px var(--red);
+}
+.rb-password {
+  font-size: 28px;
+  color: var(--amber);
+  text-shadow: 0 0 12px var(--amber);
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+  word-break: break-all;
+}
+.rb-meta {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+.btn-copy {
+  padding: 8px 20px;
+  background: transparent;
+  border: 1px solid var(--green);
+  border-radius: var(--radius);
+  color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-copy:hover {
+  background: rgba(0, 255, 65, 0.1);
+  box-shadow: var(--glow-sm);
+}
+
+.terminal {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 240px;
+}
+.term-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(0, 255, 65, 0.04);
+  border-bottom: 1px solid var(--border);
+}
+.term-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.term-dot.red {
+  background: #ff5f56;
+}
+.term-dot.yellow {
+  background: #ffbd2e;
+}
+.term-dot.green {
+  background: #27c93f;
+}
+.term-title {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+.term-body {
+  flex: 1;
+  padding: 10px 12px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scroll-behavior: smooth;
+}
+.term-body::-webkit-scrollbar {
+  width: 4px;
+}
+.term-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.term-body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+
+.term-line {
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.term-line::before {
+  content: "$ ";
+  color: var(--green-dim);
+}
+.term-line.sys {
+  color: var(--text-dim);
+}
+.term-line.info {
+  color: var(--cyan);
+}
+.term-line.warn {
+  color: var(--amber);
+}
+.term-line.success {
+  color: var(--green);
+  text-shadow: var(--glow-sm);
+}
+.term-line.error {
+  color: var(--red);
+}
+.term-line.found {
+  color: var(--amber);
+  text-shadow: 0 0 8px var(--amber);
+  font-weight: bold;
+}
+
+.footer {
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.hidden {
+  display: none !important;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg2);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--green-dark);
+}
+
+.input-hint {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.input-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+}
+/* ════════════════════════════════════════════════════════════════
+   HACKER THREAT BALANCED ANIMATION PACK
+   - Dán block này xuống CUỐI file CSS cũ.
+   - Giữ nguyên layout/code cũ, chỉ override màu + animation.
+   - Mục tiêu: nguy hiểm hơn, có cảnh báo, nhưng chữ vẫn rõ.
+   ════════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg: #010403;
+  --bg2: #020804;
+  --panel: #041006;
+  --border: #0b3d18;
+  --border-hi: #20ff68;
+  --green: #22ff66;
+  --green-dim: #11b84d;
+  --green-dark: #063b18;
+  --green-glow: rgba(34, 255, 102, 0.48);
+  --amber: #ffbe35;
+  --red: #ff314d;
+  --cyan: #2ceaff;
+  --text: #d9ffe4;
+  --text-dim: #95dca8;
+  --text-muted: #4d7d5b;
+  --glow: 0 0 8px rgba(34, 255, 102, 0.9), 0 0 22px rgba(34, 255, 102, 0.28);
+  --glow-sm: 0 0 6px rgba(34, 255, 102, 0.7);
+  --danger-glow: rgba(255, 49, 77, 0.36);
+  --warning-glow: rgba(255, 190, 53, 0.38);
+}
+
+html,
+body {
+  background:
+    radial-gradient(
+      circle at 18% 12%,
+      rgba(34, 255, 102, 0.09),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 92% 82%,
+      rgba(44, 234, 255, 0.06),
+      transparent 34%
+    ),
+    linear-gradient(135deg, #010403 0%, #021007 46%, #010302 100%);
+  color: var(--text);
+  text-rendering: geometricPrecision;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(34, 255, 102, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 255, 102, 0.035) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(
+    circle at center,
+    black 0%,
+    black 42%,
+    transparent 78%
+  );
+  animation: threat-grid-drift 18s linear infinite;
+}
+
+#matrix-canvas {
+  opacity: 0.2;
+  filter: contrast(1.22) brightness(1.12);
+}
+
+.scanlines {
+  opacity: 0.42;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      rgba(0, 0, 0, 0.2) 2px,
+      transparent 4px
+    ),
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(34, 255, 102, 0.035) 50%,
+      transparent 100%
+    );
+  animation: threat-scanline-shift 7s linear infinite;
+}
+
+.app-wrapper {
+  animation: system-boot-in 0.55s ease-out both;
+}
+
+.header {
+  border-bottom-color: rgba(34, 255, 102, 0.34);
+}
+
+.header::before {
+  content: "SECURE TERMINAL // LIVE";
+  position: absolute;
+  left: 16px;
+  top: 24px;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  text-shadow: 0 0 6px rgba(34, 255, 102, 0.2);
+  animation: quiet-status-flicker 4s steps(1) infinite;
+}
+
+.header::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: min(520px, 70vw);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  box-shadow: 0 0 10px rgba(34, 255, 102, 0.5);
+  animation: header-line-pulse 2.4s ease-in-out infinite;
+}
+
+.header-glitch {
+  color: var(--green);
+  text-shadow:
+    0 0 4px rgba(34, 255, 102, 0.9),
+    0 0 16px rgba(34, 255, 102, 0.55),
+    0 0 34px rgba(34, 255, 102, 0.18);
+  animation:
+    threat-title-glitch 3.7s steps(1) infinite,
+    title-danger-breathe 2.8s ease-in-out infinite;
+}
+
+.header-glitch::before {
+  color: var(--cyan);
+  text-shadow: -1px 0 rgba(44, 234, 255, 0.75);
+  animation: threat-glitch-before 3.7s steps(1) infinite;
+}
+
+.header-glitch::after {
+  color: var(--red);
+  text-shadow: 1px 0 rgba(255, 49, 77, 0.75);
+  animation: threat-glitch-after 3.7s steps(1) infinite;
+}
+
+.header-sub {
+  color: var(--text-dim);
+}
+
+.panel {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(145deg, rgba(5, 24, 9, 0.96), rgba(2, 11, 5, 0.98)),
+    radial-gradient(circle at 8% 5%, rgba(34, 255, 102, 0.08), transparent 28%);
+  border-color: rgba(34, 255, 102, 0.42);
+  box-shadow:
+    inset 0 0 36px rgba(34, 255, 102, 0.045),
+    0 0 0 1px rgba(34, 255, 102, 0.06),
+    0 0 24px rgba(0, 0, 0, 0.62);
+  animation: panel-system-breathe 3.2s ease-in-out infinite;
+}
+
+.panel > * {
+  position: relative;
+  z-index: 2;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      100deg,
+      transparent 0%,
+      rgba(34, 255, 102, 0.06) 44%,
+      rgba(255, 190, 53, 0.055) 48%,
+      transparent 56%
+    ),
+    repeating-linear-gradient(
+      135deg,
+      rgba(34, 255, 102, 0.034) 0 1px,
+      transparent 1px 15px
+    );
+  opacity: 0.44;
+  transform: translateX(-120%);
+  animation: panel-threat-sweep 5.6s ease-in-out infinite;
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px solid rgba(34, 255, 102, 0.18);
+  box-shadow: inset 0 0 18px rgba(34, 255, 102, 0.08);
+  animation: panel-border-flicker 5s steps(1) infinite;
+}
+
+.step-header {
+  border-bottom-color: rgba(34, 255, 102, 0.24);
+}
+
+.step-num {
+  color: var(--green);
+  border-color: rgba(34, 255, 102, 0.42);
+  background: rgba(34, 255, 102, 0.055);
+  box-shadow: inset 0 0 10px rgba(34, 255, 102, 0.05);
+  animation: step-number-pulse 2.9s ease-in-out infinite;
+}
+
+.step-title {
+  color: var(--green);
+  text-shadow: 0 0 8px rgba(34, 255, 102, 0.44);
+}
+
+.drop-zone {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(34, 255, 102, 0.28);
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(34, 255, 102, 0.055),
+      transparent 55%
+    ),
+    rgba(0, 0, 0, 0.16);
+  color: var(--text-dim);
+}
+
+.drop-zone::before {
+  content: "DROP / IMPORT ZONE";
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 49, 77, 0.7);
+  text-shadow: 0 0 8px rgba(255, 49, 77, 0.3);
+  animation: warning-text-blink 2.2s steps(1) infinite;
+}
+
+.drop-zone::after {
+  content: "";
+  position: absolute;
+  inset: -40% -10%;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 38%,
+    rgba(34, 255, 102, 0.13) 48%,
+    transparent 58%
+  );
+  transform: translateX(-90%);
+  animation: drop-zone-scan 4.6s ease-in-out infinite;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--green);
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(34, 255, 102, 0.12),
+      transparent 60%
+    ),
+    rgba(0, 0, 0, 0.22);
+  box-shadow:
+    inset 0 0 26px rgba(34, 255, 102, 0.08),
+    0 0 14px rgba(34, 255, 102, 0.25);
+}
+
+.file-info,
+.combo-preview,
+.current-pw,
+.stat,
+.terminal {
+  border-color: rgba(34, 255, 102, 0.24);
+  background: rgba(0, 0, 0, 0.23);
+}
+
+.fi-row {
+  border-bottom-color: rgba(34, 255, 102, 0.16);
+}
+
+.fi-row > span:first-child,
+.opt-label,
+.cw-label,
+.term-title,
+.stat-lbl,
+.footer {
+  color: var(--text-muted);
+}
+
+.fi-row > span:last-child,
+.stat-val {
+  color: var(--text);
+  text-shadow: 0 0 7px rgba(34, 255, 102, 0.22);
+}
+
+.mode-tab,
+.cb,
+.inp {
+  background: rgba(0, 0, 0, 0.22);
+  border-color: rgba(34, 255, 102, 0.24);
+  color: var(--text-dim);
+}
+
+.mode-tab:hover,
+.cb:hover {
+  border-color: rgba(34, 255, 102, 0.72);
+  color: var(--green);
+  box-shadow: 0 0 12px rgba(34, 255, 102, 0.12);
+}
+
+.mode-tab.active,
+.cb:has(input:checked) {
+  color: var(--green);
+  border-color: var(--green);
+  background: linear-gradient(
+    180deg,
+    rgba(34, 255, 102, 0.12),
+    rgba(34, 255, 102, 0.045)
+  );
+  box-shadow:
+    0 0 0 1px rgba(34, 255, 102, 0.18),
+    0 0 16px rgba(34, 255, 102, 0.28),
+    inset 0 0 16px rgba(34, 255, 102, 0.05);
+  animation: active-lock-pulse 2.2s ease-in-out infinite;
+}
+
+.inp {
+  color: var(--text);
+  caret-color: var(--green);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
+}
+
+.inp:focus {
+  border-color: var(--green);
+  background: rgba(2, 18, 7, 0.9);
+  box-shadow:
+    0 0 0 1px rgba(34, 255, 102, 0.18),
+    0 0 16px rgba(34, 255, 102, 0.24),
+    inset 0 0 18px rgba(34, 255, 102, 0.045);
+}
+
+.inp::placeholder {
+  color: rgba(149, 220, 168, 0.42);
+}
+
+.range-sep {
+  color: var(--green);
+  text-shadow: 0 0 8px rgba(34, 255, 102, 0.4);
+}
+
+.combo-preview strong {
+  color: var(--amber);
+  text-shadow: 0 0 9px rgba(255, 190, 53, 0.45);
+}
+
+.btn-crack,
+.btn-stop,
+.btn-reset,
+.btn-backup,
+.btn-import,
+.btn-copy {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-crack::before,
+.btn-stop::before,
+.btn-reset::before,
+.btn-backup::before,
+.btn-import::before,
+.btn-copy::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.12) 46%,
+    transparent 58%
+  );
+  transform: translateX(-125%);
+  animation: button-sweep 3.8s ease-in-out infinite;
+}
+
+.btn-crack {
+  color: var(--green);
+  border-color: var(--green);
+  background:
+    linear-gradient(135deg, rgba(5, 58, 22, 0.95), rgba(1, 18, 7, 0.95)),
+    repeating-linear-gradient(
+      90deg,
+      rgba(34, 255, 102, 0.08) 0 1px,
+      transparent 1px 8px
+    );
+  box-shadow:
+    0 0 0 1px rgba(34, 255, 102, 0.14),
+    0 0 14px rgba(34, 255, 102, 0.32),
+    inset 0 0 20px rgba(34, 255, 102, 0.07);
+  text-shadow: 0 0 9px rgba(34, 255, 102, 0.65);
+  animation: attack-button-alert 2s ease-in-out infinite;
+}
+
+.btn-crack::after {
+  content: "⚠";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--amber);
+  font-size: 12px;
+  text-shadow: 0 0 10px rgba(255, 190, 53, 0.65);
+  animation: small-warning-blink 1.25s steps(1) infinite;
+}
+
+.btn-crack:hover:not(:disabled) {
+  background:
+    linear-gradient(135deg, rgba(5, 76, 29, 1), rgba(3, 32, 12, 1)),
+    repeating-linear-gradient(
+      90deg,
+      rgba(34, 255, 102, 0.09) 0 1px,
+      transparent 1px 8px
+    );
+  box-shadow:
+    0 0 0 1px rgba(34, 255, 102, 0.24),
+    0 0 20px rgba(34, 255, 102, 0.42),
+    0 0 34px rgba(255, 49, 77, 0.14),
+    inset 0 0 22px rgba(34, 255, 102, 0.1);
+  transform: translateY(-1px);
+}
+
+.btn-stop {
+  color: var(--red);
+  border-color: rgba(255, 49, 77, 0.9);
+  background: linear-gradient(
+    135deg,
+    rgba(64, 4, 10, 0.96),
+    rgba(18, 2, 4, 0.96)
+  );
+  box-shadow:
+    0 0 0 1px rgba(255, 49, 77, 0.13),
+    0 0 16px rgba(255, 49, 77, 0.32),
+    inset 0 0 20px rgba(255, 49, 77, 0.075);
+  text-shadow: 0 0 9px rgba(255, 49, 77, 0.62);
+  animation: stop-button-danger 1.2s steps(1) infinite;
+}
+
+.btn-backup {
+  color: var(--cyan);
+  border-color: rgba(44, 234, 255, 0.72);
+  background: linear-gradient(
+    135deg,
+    rgba(2, 36, 45, 0.9),
+    rgba(1, 15, 20, 0.94)
+  );
+  box-shadow:
+    0 0 12px rgba(44, 234, 255, 0.16),
+    inset 0 0 14px rgba(44, 234, 255, 0.05);
+}
+
+.btn-import {
+  color: var(--amber);
+  border-color: rgba(255, 190, 53, 0.9);
+  background: linear-gradient(
+    135deg,
+    rgba(74, 52, 3, 0.95),
+    rgba(20, 13, 1, 0.95)
+  );
+  box-shadow:
+    0 0 14px rgba(255, 190, 53, 0.22),
+    inset 0 0 14px rgba(255, 190, 53, 0.055);
+}
+
+.btn-reset {
+  color: var(--green);
+  border-color: rgba(34, 255, 102, 0.65);
+  background: linear-gradient(
+    135deg,
+    rgba(4, 36, 13, 0.94),
+    rgba(2, 16, 6, 0.96)
+  );
+  box-shadow: inset 0 0 18px rgba(34, 255, 102, 0.045);
+}
+
+.btn-reset:hover {
+  border-color: rgba(255, 49, 77, 0.65);
+  color: var(--amber);
+  box-shadow:
+    0 0 14px rgba(255, 49, 77, 0.15),
+    inset 0 0 18px rgba(255, 49, 77, 0.045);
+}
+
+.btn-crack:disabled,
+.btn-backup:disabled {
+  opacity: 0.5;
+  filter: grayscale(0.2);
+}
+
+.progress-wrap {
+  background: rgba(0, 0, 0, 0.38);
+  border-color: rgba(34, 255, 102, 0.36);
+  box-shadow:
+    inset 0 0 14px rgba(0, 0, 0, 0.5),
+    0 0 10px rgba(34, 255, 102, 0.12);
+}
+
+.progress-bar {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(6, 65, 24, 1),
+      rgba(34, 255, 102, 0.88),
+      rgba(255, 190, 53, 0.68)
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.15) 0 6px,
+      transparent 6px 12px
+    );
+  background-size:
+    100% 100%,
+    24px 24px;
+  box-shadow: 0 0 16px rgba(34, 255, 102, 0.42);
+  animation:
+    progress-threat-stripes 0.75s linear infinite,
+    progress-core-pulse 1.8s ease-in-out infinite;
+}
+
+.progress-bar::after {
+  width: 8px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.5);
+}
+
+.progress-label {
+  color: var(--text);
+  text-shadow:
+    0 1px 2px #000,
+    0 0 8px rgba(34, 255, 102, 0.45);
+}
+
+.current-pw {
+  box-shadow: inset 0 0 16px rgba(255, 190, 53, 0.035);
+}
+
+.cw-value {
+  color: var(--amber);
+  text-shadow: 0 0 9px rgba(255, 190, 53, 0.55);
+  animation: current-value-flicker 3.4s steps(1) infinite;
+}
+
+.terminal {
+  box-shadow:
+    0 0 0 1px rgba(34, 255, 102, 0.08),
+    inset 0 0 22px rgba(0, 0, 0, 0.45);
+}
+
+.term-header {
+  background: linear-gradient(
+    90deg,
+    rgba(34, 255, 102, 0.08),
+    rgba(0, 0, 0, 0.18)
+  );
+  border-bottom-color: rgba(34, 255, 102, 0.28);
+}
+
+.term-dot.red {
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(255, 49, 77, 0.65);
+}
+
+.term-dot.yellow {
+  background: var(--amber);
+  box-shadow: 0 0 8px rgba(255, 190, 53, 0.5);
+}
+
+.term-dot.green {
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(34, 255, 102, 0.55);
+}
+
+.term-body {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.78), rgba(2, 8, 4, 0.82)),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(34, 255, 102, 0.02) 0 1px,
+      transparent 1px 18px
+    );
+}
+
+.term-line {
+  color: #c9ffd5;
+  animation: terminal-line-in 0.18s ease-out both;
+  text-shadow: 0 0 4px rgba(34, 255, 102, 0.14);
+}
+
+.term-line::before {
+  color: var(--green);
+  text-shadow: 0 0 8px rgba(34, 255, 102, 0.42);
+}
+
+.term-line.info {
+  color: #9ff7ff;
+}
+
+.term-line.warn {
+  color: var(--amber);
+  text-shadow: 0 0 8px rgba(255, 190, 53, 0.42);
+  animation:
+    terminal-line-in 0.18s ease-out both,
+    warning-flicker 2.1s steps(1) infinite;
+}
+
+.term-line.error {
+  color: #ff7a89;
+  text-shadow: 0 0 8px rgba(255, 49, 77, 0.42);
+  animation:
+    terminal-line-in 0.18s ease-out both,
+    danger-flicker 1.45s steps(1) infinite;
+}
+
+.term-line.success {
+  color: var(--green);
+  text-shadow: 0 0 9px rgba(34, 255, 102, 0.5);
+}
+
+.term-line.found {
+  color: var(--amber);
+  text-shadow: 0 0 12px rgba(255, 190, 53, 0.62);
+  animation:
+    terminal-line-in 0.18s ease-out both,
+    found-jackpot-pulse 1.05s ease-in-out infinite;
+}
+
+.result-banner {
+  border-color: var(--green);
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(34, 255, 102, 0.12),
+      transparent 68%
+    ),
+    rgba(0, 0, 0, 0.28);
+  box-shadow:
+    0 0 18px rgba(34, 255, 102, 0.38),
+    inset 0 0 28px rgba(34, 255, 102, 0.07);
+  animation: result-secure-pulse 1.45s ease-in-out infinite;
+}
+
+.result-banner.failed {
+  border-color: var(--red);
+  background:
+    radial-gradient(circle at center, rgba(255, 49, 77, 0.1), transparent 68%),
+    rgba(0, 0, 0, 0.34);
+  box-shadow:
+    0 0 18px rgba(255, 49, 77, 0.35),
+    inset 0 0 28px rgba(255, 49, 77, 0.07);
+  animation: result-danger-pulse 1.05s steps(1) infinite;
+}
+
+.rb-password {
+  color: var(--amber);
+  text-shadow: 0 0 14px rgba(255, 190, 53, 0.72);
+}
+
+.footer {
+  border-top-color: rgba(34, 255, 102, 0.18);
+}
+
+/* Khi app đang chạy: nếu nút STOP hiện ra, tăng cảm giác cảnh báo nhưng vẫn không phủ mờ chữ. */
+body:has(.btn-stop:not(.hidden)) .app-wrapper {
+  animation: runtime-micro-shake 4.8s ease-in-out infinite;
+}
+
+body:has(.btn-stop:not(.hidden)) .header::before {
+  content: "THREAT MODE // ACTIVE PROCESS";
+  color: var(--amber);
+  text-shadow: 0 0 10px rgba(255, 190, 53, 0.55);
+  animation: warning-text-blink 1.2s steps(1) infinite;
+}
+
+body:has(.btn-stop:not(.hidden)) .panel {
+  border-color: rgba(255, 49, 77, 0.42);
+  box-shadow:
+    inset 0 0 38px rgba(34, 255, 102, 0.04),
+    0 0 0 1px rgba(255, 49, 77, 0.07),
+    0 0 22px rgba(255, 49, 77, 0.12),
+    0 0 30px rgba(0, 0, 0, 0.66);
+  animation: runtime-panel-alert 1.65s steps(1) infinite;
+}
+
+body:has(.btn-stop:not(.hidden)) .progress-wrap {
+  border-color: rgba(255, 190, 53, 0.72);
+  box-shadow:
+    0 0 14px rgba(255, 190, 53, 0.22),
+    inset 0 0 14px rgba(0, 0, 0, 0.58);
+}
+
+body:has(.btn-stop:not(.hidden)) .term-header {
+  border-bottom-color: rgba(255, 190, 53, 0.45);
+}
+
+body:has(.btn-stop:not(.hidden)) .current-pw {
+  border-color: rgba(255, 190, 53, 0.38);
+}
+
+.input-disabled {
+  opacity: 0.52;
+  filter: grayscale(0.18);
+}
+
+@keyframes threat-grid-drift {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      42px 84px,
+      84px 42px;
+  }
+}
+
+@keyframes threat-scanline-shift {
+  from {
+    background-position:
+      0 0,
+      0 -100vh;
+  }
+  to {
+    background-position:
+      0 16px,
+      0 100vh;
+  }
+}
+
+@keyframes system-boot-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.992);
+    filter: brightness(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes quiet-status-flicker {
+  0%,
+  92%,
+  100% {
+    opacity: 0.65;
+  }
+  93% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0.28;
+  }
+  95% {
+    opacity: 0.86;
+  }
+}
+
+@keyframes header-line-pulse {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: translateX(-50%) scaleX(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+@keyframes title-danger-breathe {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.16);
+  }
+}
+
+@keyframes threat-title-glitch {
+  0%,
+  84%,
+  100% {
+    transform: translate(0, 0) skew(0);
+  }
+  85% {
+    transform: translate(-1px, 0) skew(-1deg);
+  }
+  86% {
+    transform: translate(1px, -1px) skew(1deg);
+  }
+  87% {
+    transform: translate(0, 0) skew(0);
+  }
+  94% {
+    transform: translate(1px, 0);
+  }
+  95% {
+    transform: translate(-1px, 0);
+  }
+  96% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes threat-glitch-before {
+  0%,
+  83%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  84% {
+    opacity: 0.65;
+    transform: translate(-2px, -1px);
+  }
+  86% {
+    opacity: 0.3;
+    transform: translate(1px, 0);
+  }
+  88% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes threat-glitch-after {
+  0%,
+  85%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  86% {
+    opacity: 0.58;
+    transform: translate(2px, 1px);
+  }
+  87% {
+    opacity: 0.32;
+    transform: translate(-1px, 0);
+  }
+  89% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes panel-system-breathe {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 36px rgba(34, 255, 102, 0.045),
+      0 0 0 1px rgba(34, 255, 102, 0.06),
+      0 0 24px rgba(0, 0, 0, 0.62);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 42px rgba(34, 255, 102, 0.06),
+      0 0 0 1px rgba(34, 255, 102, 0.11),
+      0 0 28px rgba(34, 255, 102, 0.09);
+  }
+}
+
+@keyframes panel-threat-sweep {
+  0%,
+  42% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  52% {
+    opacity: 0.46;
+  }
+  68% {
+    transform: translateX(118%);
+    opacity: 0.18;
+  }
+  100% {
+    transform: translateX(118%);
+    opacity: 0;
+  }
+}
+
+@keyframes panel-border-flicker {
+  0%,
+  91%,
+  100% {
+    opacity: 0.72;
+  }
+  92% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.36;
+  }
+  94% {
+    opacity: 0.86;
+  }
+}
+
+@keyframes step-number-pulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 8px rgba(34, 255, 102, 0.04),
+      0 0 0 rgba(34, 255, 102, 0);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 12px rgba(34, 255, 102, 0.08),
+      0 0 10px rgba(34, 255, 102, 0.13);
+  }
+}
+
+@keyframes drop-zone-scan {
+  0%,
+  42% {
+    transform: translateX(-95%);
+    opacity: 0;
+  }
+  52% {
+    opacity: 0.8;
+  }
+  70% {
+    transform: translateX(95%);
+    opacity: 0.12;
+  }
+  100% {
+    transform: translateX(95%);
+    opacity: 0;
+  }
+}
+
+@keyframes warning-text-blink {
+  0%,
+  70%,
+  100% {
+    opacity: 0.66;
+  }
+  72% {
+    opacity: 1;
+  }
+  74% {
+    opacity: 0.24;
+  }
+  76% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes active-lock-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes button-sweep {
+  0%,
+  58% {
+    transform: translateX(-130%);
+  }
+  78% {
+    transform: translateX(130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes attack-button-alert {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(34, 255, 102, 0.14),
+      0 0 14px rgba(34, 255, 102, 0.32),
+      inset 0 0 20px rgba(34, 255, 102, 0.07);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(34, 255, 102, 0.24),
+      0 0 22px rgba(34, 255, 102, 0.45),
+      0 0 28px rgba(255, 49, 77, 0.1),
+      inset 0 0 22px rgba(34, 255, 102, 0.1);
+  }
+}
+
+@keyframes small-warning-blink {
+  0%,
+  54%,
+  100% {
+    opacity: 0.72;
+  }
+  55% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 0.18;
+  }
+  61% {
+    opacity: 0.94;
+  }
+}
+
+@keyframes stop-button-danger {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.28);
+  }
+  52% {
+    filter: brightness(0.86);
+  }
+  54% {
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes progress-threat-stripes {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      0 0,
+      24px 0;
+  }
+}
+
+@keyframes progress-core-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes current-value-flicker {
+  0%,
+  89%,
+  100% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.72;
+  }
+  91% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.84;
+  }
+  93% {
+    opacity: 1;
+  }
+}
+
+@keyframes terminal-line-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes warning-flicker {
+  0%,
+  84%,
+  100% {
+    filter: brightness(1);
+  }
+  85% {
+    filter: brightness(1.32);
+  }
+  87% {
+    filter: brightness(0.86);
+  }
+  89% {
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes danger-flicker {
+  0%,
+  76%,
+  100% {
+    filter: brightness(1);
+  }
+  77% {
+    filter: brightness(1.38);
+  }
+  79% {
+    filter: brightness(0.82);
+  }
+  82% {
+    filter: brightness(1.16);
+  }
+}
+
+@keyframes found-jackpot-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+    transform: translateX(0);
+  }
+  50% {
+    filter: brightness(1.35);
+    transform: translateX(1px);
+  }
+}
+
+@keyframes result-secure-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 18px rgba(34, 255, 102, 0.38),
+      inset 0 0 28px rgba(34, 255, 102, 0.07);
+  }
+  50% {
+    box-shadow:
+      0 0 26px rgba(34, 255, 102, 0.52),
+      0 0 34px rgba(255, 190, 53, 0.12),
+      inset 0 0 34px rgba(34, 255, 102, 0.1);
+  }
+}
+
+@keyframes result-danger-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.22);
+  }
+  52% {
+    filter: brightness(0.9);
+  }
+  55% {
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes runtime-micro-shake {
+  0%,
+  92%,
+  100% {
+    transform: translate(0, 0);
+  }
+  93% {
+    transform: translate(0.4px, 0);
+  }
+  94% {
+    transform: translate(-0.4px, 0);
+  }
+  95% {
+    transform: translate(0.3px, -0.2px);
+  }
+  96% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes runtime-panel-alert {
+  0%,
+  100% {
+    border-color: rgba(255, 49, 77, 0.38);
+  }
+  50% {
+    border-color: rgba(34, 255, 102, 0.48);
+  }
+  52% {
+    border-color: rgba(255, 190, 53, 0.56);
+  }
+  54% {
+    border-color: rgba(255, 49, 77, 0.42);
+  }
+}
+
+@media (max-width: 900px) {
+  .header::before {
+    position: static;
+    display: block;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .panel::before {
+    opacity: 0.32;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   HACKER THREAT PLUS — EXTRA EFFECT PACK
+   - Bản nâng cấp từ Hacker Threat Balanced.
+   - Mạnh hiệu ứng hơn nhưng vẫn giữ chữ rõ, không phủ màu đục lên nội dung.
+   - Dán block này xuống CUỐI CSS nếu muốn dùng dạng patch.
+   ════════════════════════════════════════════════════════════════ */
+
+:root {
+  --threat-plus-green: #21ff62;
+  --threat-plus-green-2: #00d848;
+  --threat-plus-amber: #ffbf2f;
+  --threat-plus-red: #ff3355;
+  --threat-plus-red-soft: rgba(255, 51, 85, 0.18);
+  --threat-plus-green-soft: rgba(33, 255, 98, 0.16);
+  --threat-plus-line: rgba(33, 255, 98, 0.34);
+}
+
+/* nền hacker: thêm radar sweep phía sau, không đè lên chữ */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(33, 255, 98, 0.035) 48%,
+      rgba(255, 51, 85, 0.035) 50%,
+      transparent 54%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 0 40%,
+      rgba(33, 255, 98, 0.035) 41%,
+      transparent 43%
+    );
+  background-size:
+    260px 100%,
+    520px 520px;
+  opacity: 0.72;
+  mix-blend-mode: screen;
+  animation:
+    threat-plus-radar-sweep 9s linear infinite,
+    threat-plus-screen-pulse 4.8s ease-in-out infinite;
+}
+
+.app-wrapper {
+  isolation: isolate;
+}
+
+/* header nguy hiểm hơn nhưng chữ vẫn sắc */
+.header::before {
+  content: "THREAT LEVEL // ELEVATED";
+  color: var(--threat-plus-amber);
+  text-shadow:
+    0 0 6px rgba(255, 191, 47, 0.55),
+    0 0 18px rgba(255, 51, 85, 0.18);
+  animation: threat-plus-alert-label 1.65s steps(1) infinite;
+}
+
+.header-glitch {
+  animation:
+    threat-title-glitch 3.1s steps(1) infinite,
+    title-danger-breathe 2.1s ease-in-out infinite,
+    threat-plus-title-surge 6.4s steps(1) infinite;
+}
+
+.header-glitch::before,
+.header-glitch::after {
+  opacity: 0.72;
+}
+
+.header-status {
+  border: 1px solid rgba(33, 255, 98, 0.24);
+  padding: 5px 8px;
+  background: rgba(0, 0, 0, 0.26);
+  box-shadow: inset 0 0 12px rgba(33, 255, 98, 0.055);
+  animation: threat-plus-status-flicker 2.8s steps(1) infinite;
+}
+
+.dot.connected {
+  animation: threat-plus-dot-online 1.18s ease-in-out infinite;
+}
+
+.dot.disconnected {
+  animation: threat-plus-dot-danger 0.75s steps(1) infinite;
+}
+
+/* Panel có cảm giác hệ thống đang được giám sát */
+.panel {
+  border-color: rgba(33, 255, 98, 0.56);
+  box-shadow:
+    inset 0 0 34px rgba(33, 255, 98, 0.055),
+    inset 0 0 2px rgba(255, 255, 255, 0.07),
+    0 0 0 1px rgba(33, 255, 98, 0.08),
+    0 0 18px rgba(33, 255, 98, 0.14),
+    0 0 32px rgba(0, 0, 0, 0.72);
+}
+
+.panel::before {
+  background:
+    linear-gradient(
+      100deg,
+      transparent 0%,
+      rgba(33, 255, 98, 0.085) 42%,
+      rgba(255, 191, 47, 0.065) 47%,
+      rgba(255, 51, 85, 0.045) 51%,
+      transparent 58%
+    ),
+    repeating-linear-gradient(
+      135deg,
+      rgba(33, 255, 98, 0.032) 0 1px,
+      transparent 1px 14px
+    );
+  opacity: 0.58;
+  animation:
+    panel-threat-sweep 4.2s ease-in-out infinite,
+    threat-plus-panel-scan-opacity 6s steps(1) infinite;
+}
+
+.panel::after {
+  border-color: rgba(33, 255, 98, 0.26);
+  animation:
+    panel-border-flicker 3.7s steps(1) infinite,
+    threat-plus-panel-corners 2.6s ease-in-out infinite;
+}
+
+.panel:hover {
+  border-color: rgba(33, 255, 98, 0.76);
+  box-shadow:
+    inset 0 0 38px rgba(33, 255, 98, 0.075),
+    0 0 0 1px rgba(33, 255, 98, 0.14),
+    0 0 24px rgba(33, 255, 98, 0.22),
+    0 0 42px rgba(255, 51, 85, 0.06);
+}
+
+/* Step header: đường scan nhỏ chạy ngang */
+.step-header {
+  position: relative;
+  overflow: hidden;
+}
+
+.step-header::after {
+  content: "";
+  position: absolute;
+  left: -35%;
+  bottom: -1px;
+  width: 34%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--threat-plus-green),
+    var(--threat-plus-amber),
+    transparent
+  );
+  box-shadow: 0 0 9px rgba(33, 255, 98, 0.55);
+  animation: threat-plus-step-scan 3.25s ease-in-out infinite;
+}
+
+.step-num {
+  animation:
+    step-number-pulse 2.1s ease-in-out infinite,
+    threat-plus-id-blink 5s steps(1) infinite;
+}
+
+.step-title {
+  text-shadow:
+    0 0 6px rgba(33, 255, 98, 0.52),
+    0 0 14px rgba(33, 255, 98, 0.22);
+}
+
+/* Dropzone: cảnh báo nhẹ + khung quét */
+.drop-zone {
+  border-color: rgba(33, 255, 98, 0.38);
+  box-shadow:
+    inset 0 0 18px rgba(33, 255, 98, 0.045),
+    0 0 0 1px rgba(33, 255, 98, 0.04);
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--threat-plus-green);
+  color: var(--text);
+  box-shadow:
+    inset 0 0 24px rgba(33, 255, 98, 0.08),
+    0 0 14px rgba(33, 255, 98, 0.28),
+    0 0 26px rgba(255, 51, 85, 0.065);
+  animation: threat-plus-drop-alert 1.4s ease-in-out infinite;
+}
+
+.drop-zone::before {
+  color: rgba(255, 51, 85, 0.78);
+  animation: threat-plus-danger-caption 1.25s steps(1) infinite;
+}
+
+.drop-zone::after {
+  opacity: 0.32;
+  animation:
+    drop-zone-sweep 3.4s ease-in-out infinite,
+    threat-plus-drop-grid 5.5s linear infinite;
+}
+
+.drop-icon {
+  filter: drop-shadow(0 0 8px rgba(33, 255, 98, 0.36));
+  animation: threat-plus-icon-hold 2.4s ease-in-out infinite;
+}
+
+/* Tabs, checkbox, input có phản hồi kiểu console */
+.mode-tab {
+  position: relative;
+  overflow: hidden;
+}
+
+.mode-tab.active {
+  box-shadow:
+    inset 0 0 18px rgba(33, 255, 98, 0.08),
+    0 0 12px rgba(33, 255, 98, 0.32);
+  animation: threat-plus-active-tab 2s ease-in-out infinite;
+}
+
+.mode-tab.active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(33, 255, 98, 0.18),
+    transparent
+  );
+  transform: translateX(-110%);
+  animation: threat-plus-tab-sweep 2.45s ease-in-out infinite;
+}
+
+.cb {
+  box-shadow: inset 0 0 0 rgba(33, 255, 98, 0);
+}
+
+.cb:has(input:checked) {
+  box-shadow:
+    inset 0 0 12px rgba(33, 255, 98, 0.09),
+    0 0 9px rgba(33, 255, 98, 0.18);
+  animation: threat-plus-check-confirm 2.2s ease-in-out infinite;
+}
+
+.inp:focus {
+  background:
+    linear-gradient(90deg, rgba(33, 255, 98, 0.04), rgba(0, 0, 0, 0.12)),
+    rgba(0, 0, 0, 0.16);
+  box-shadow:
+    0 0 0 1px rgba(33, 255, 98, 0.16),
+    0 0 14px rgba(33, 255, 98, 0.24),
+    inset 0 0 18px rgba(33, 255, 98, 0.045);
+  animation: threat-plus-input-lock 1.7s ease-in-out infinite;
+}
+
+.combo-preview {
+  position: relative;
+  overflow: hidden;
+}
+
+.combo-preview::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -25%;
+  width: 22%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 191, 47, 0.12),
+    transparent
+  );
+  animation: threat-plus-data-scan 3.1s ease-in-out infinite;
+}
+
+.combo-preview strong {
+  animation: threat-plus-amber-pulse 1.8s ease-in-out infinite;
+}
+
+/* Nút chính: nguy hiểm hơn, có heartbeat và vệt cảnh báo */
+.btn-crack:not(:disabled) {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--threat-plus-green);
+  background:
+    linear-gradient(135deg, rgba(2, 35, 13, 1), rgba(0, 86, 28, 0.92)),
+    linear-gradient(90deg, transparent, rgba(255, 51, 85, 0.18), transparent);
+  color: var(--threat-plus-green);
+  text-shadow:
+    0 0 6px rgba(33, 255, 98, 0.55),
+    0 0 13px rgba(33, 255, 98, 0.28);
+  animation:
+    attack-button-alert 1.65s ease-in-out infinite,
+    threat-plus-attack-heartbeat 2.15s ease-in-out infinite;
+}
+
+.btn-crack:not(:disabled)::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 51, 85, 0.16),
+    transparent
+  );
+  animation: threat-plus-button-sweep-fast 1.9s ease-in-out infinite;
+}
+
+.btn-crack:not(:disabled)::after {
+  content: "ARMED";
+  position: absolute;
+  right: 10px;
+  top: 6px;
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  color: rgba(255, 191, 47, 0.72);
+  text-shadow: 0 0 6px rgba(255, 191, 47, 0.36);
+  animation: threat-plus-armed-blink 1.08s steps(1) infinite;
+}
+
+.btn-crack:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px rgba(33, 255, 98, 0.22),
+    0 0 18px rgba(33, 255, 98, 0.45),
+    0 0 36px rgba(255, 51, 85, 0.12),
+    inset 0 0 22px rgba(33, 255, 98, 0.12);
+}
+
+.btn-icon {
+  display: inline-block;
+  filter: drop-shadow(0 0 6px currentColor);
+  animation: threat-plus-icon-twitch 1.1s steps(1) infinite;
+}
+
+.btn-stop:not(.hidden) {
+  animation:
+    stop-button-danger 0.68s steps(1) infinite,
+    threat-plus-stop-alarm 1.05s ease-in-out infinite;
+}
+
+.btn-backup:hover:not(:disabled),
+.btn-import:hover,
+.btn-reset:hover,
+.btn-copy:hover {
+  transform: translateY(-1px);
+}
+
+/* Khi đang chạy: nếu nút STOP hiện, toàn UI vào trạng thái threat mode */
+body:has(.btn-stop:not(.hidden)) .header::before {
+  content: "ACTIVE THREAT // PROCESS RUNNING";
+  color: var(--threat-plus-red);
+  text-shadow:
+    0 0 8px rgba(255, 51, 85, 0.65),
+    0 0 18px rgba(255, 51, 85, 0.28);
+}
+
+body:has(.btn-stop:not(.hidden)) .panel {
+  animation:
+    panel-system-breathe 2.2s ease-in-out infinite,
+    runtime-panel-alert 1.25s ease-in-out infinite,
+    threat-plus-active-panel-shake 5s steps(1) infinite;
+}
+
+body:has(.btn-stop:not(.hidden)) .terminal {
+  border-color: rgba(255, 51, 85, 0.48);
+  box-shadow:
+    inset 0 0 22px rgba(255, 51, 85, 0.045),
+    0 0 22px rgba(255, 51, 85, 0.11),
+    0 0 26px rgba(33, 255, 98, 0.12);
+}
+
+/* Stats và progress nhìn như hệ thống đang xử lý dữ liệu */
+.stat {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(33, 255, 98, 0.08),
+    transparent
+  );
+  transform: translateX(-120%);
+  animation: threat-plus-stat-sweep 4.2s ease-in-out infinite;
+}
+
+.stat-val {
+  animation: threat-plus-stat-pulse 2.4s ease-in-out infinite;
+}
+
+.progress-wrap {
+  border-color: rgba(33, 255, 98, 0.44);
+  box-shadow:
+    inset 0 0 16px rgba(33, 255, 98, 0.06),
+    0 0 10px rgba(33, 255, 98, 0.13);
+}
+
+.progress-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, rgba(255, 191, 47, 0.18), transparent),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 18px,
+      rgba(255, 255, 255, 0.04) 18px 20px
+    );
+  transform: translateX(-110%);
+  animation: threat-plus-progress-scan 2.2s ease-in-out infinite;
+}
+
+.progress-label {
+  z-index: 3;
+  color: rgba(217, 255, 228, 0.88);
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.95);
+}
+
+.progress-bar {
+  animation:
+    progress-threat-stripes 0.55s linear infinite,
+    progress-core-pulse 1.25s ease-in-out infinite,
+    threat-plus-progress-danger 3.2s steps(1) infinite;
+}
+
+.current-pw {
+  position: relative;
+  overflow: hidden;
+}
+
+.current-pw::after {
+  content: "TRACE";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 191, 47, 0.54);
+  animation: threat-plus-trace-blink 1.4s steps(1) infinite;
+}
+
+.cw-value {
+  color: var(--threat-plus-amber);
+  animation:
+    current-value-flicker 1.4s steps(1) infinite,
+    threat-plus-current-data 2.2s ease-in-out infinite;
+}
+
+/* Terminal: thêm cảm giác monitor real-time */
+.terminal {
+  position: relative;
+  box-shadow:
+    inset 0 0 18px rgba(33, 255, 98, 0.04),
+    0 0 16px rgba(33, 255, 98, 0.1);
+}
+
+.terminal::before {
+  content: "MONITORING STREAM";
+  position: absolute;
+  top: 7px;
+  right: 12px;
+  z-index: 5;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 191, 47, 0.62);
+  text-shadow: 0 0 6px rgba(255, 191, 47, 0.22);
+  animation: threat-plus-monitoring-blink 1.35s steps(1) infinite;
+}
+
+.term-body {
+  position: relative;
+}
+
+.term-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(33, 255, 98, 0.06) 50%,
+      transparent 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 51, 85, 0.045),
+      transparent 18%,
+      transparent 82%,
+      rgba(255, 51, 85, 0.035)
+    );
+  background-size:
+    100% 90px,
+    100% 100%;
+  transform: translateY(-90px);
+  animation: threat-plus-terminal-scan 3.7s linear infinite;
+}
+
+.term-line {
+  position: relative;
+  z-index: 2;
+  animation:
+    terminal-line-in 0.2s ease-out both,
+    threat-plus-line-microflicker 4.8s steps(1) infinite;
+}
+
+.term-line.warn {
+  color: var(--threat-plus-amber);
+  text-shadow: 0 0 8px rgba(255, 191, 47, 0.32);
+  animation:
+    terminal-line-in 0.2s ease-out both,
+    warning-flicker 1.05s steps(1) infinite;
+}
+
+.term-line.error {
+  color: var(--threat-plus-red);
+  text-shadow: 0 0 9px rgba(255, 51, 85, 0.38);
+  animation:
+    terminal-line-in 0.2s ease-out both,
+    danger-flicker 0.82s steps(1) infinite;
+}
+
+.term-line.found {
+  animation:
+    terminal-line-in 0.2s ease-out both,
+    found-jackpot-pulse 0.75s ease-in-out infinite,
+    threat-plus-found-flash 1.3s steps(1) infinite;
+}
+
+.term-line.success {
+  text-shadow:
+    0 0 5px rgba(33, 255, 98, 0.72),
+    0 0 13px rgba(33, 255, 98, 0.2);
+}
+
+/* Result banner có hiệu ứng cảnh báo nhưng không chói */
+.result-banner {
+  position: relative;
+  overflow: hidden;
+  animation:
+    result-secure-pulse 1.55s ease-in-out infinite,
+    threat-plus-result-grid 3.6s linear infinite;
+}
+
+.result-banner::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: 1;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    rgba(33, 255, 98, 0.11),
+    transparent,
+    rgba(255, 191, 47, 0.08),
+    transparent
+  );
+  animation: threat-plus-result-radar 5.5s linear infinite;
+}
+
+.result-banner > * {
+  position: relative;
+  z-index: 2;
+}
+
+.result-banner.failed {
+  animation:
+    result-danger-pulse 0.85s steps(1) infinite,
+    threat-plus-failed-border 1.25s ease-in-out infinite;
+}
+
+.rb-password {
+  animation:
+    threat-plus-password-reveal 1.3s ease-in-out infinite,
+    threat-plus-amber-pulse 1.1s ease-in-out infinite;
+}
+
+/* giảm bớt cường độ ở mobile để không rối */
+@media (max-width: 900px) {
+  body::after {
+    opacity: 0.44;
+  }
+
+  .terminal::before,
+  .btn-crack:not(:disabled)::after,
+  .current-pw::after {
+    display: none;
+  }
+
+  .panel::before {
+    opacity: 0.42;
+  }
+}
+
+/* KEYFRAMES EXTRA */
+@keyframes threat-plus-radar-sweep {
+  0% {
+    background-position:
+      -260px 0,
+      0 0;
+  }
+  100% {
+    background-position:
+      260px 0,
+      520px 520px;
+  }
+}
+
+@keyframes threat-plus-screen-pulse {
+  0%,
+  100% {
+    opacity: 0.58;
+  }
+  50% {
+    opacity: 0.78;
+  }
+  52% {
+    opacity: 0.44;
+  }
+  54% {
+    opacity: 0.74;
+  }
+}
+
+@keyframes threat-plus-alert-label {
+  0%,
+  74%,
+  100% {
+    opacity: 0.72;
+  }
+  75% {
+    opacity: 1;
+  }
+  77% {
+    opacity: 0.35;
+  }
+  79% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes threat-plus-title-surge {
+  0%,
+  88%,
+  100% {
+    letter-spacing: 0.15em;
+    filter: none;
+  }
+  89% {
+    letter-spacing: 0.16em;
+    filter: brightness(1.35);
+  }
+  90% {
+    letter-spacing: 0.145em;
+    filter: brightness(0.92);
+  }
+  91% {
+    letter-spacing: 0.155em;
+    filter: brightness(1.2);
+  }
+}
+
+@keyframes threat-plus-status-flicker {
+  0%,
+  86%,
+  100% {
+    opacity: 0.86;
+  }
+  87% {
+    opacity: 1;
+  }
+  89% {
+    opacity: 0.62;
+  }
+  91% {
+    opacity: 0.94;
+  }
+}
+
+@keyframes threat-plus-dot-online {
+  0%,
+  100% {
+    box-shadow:
+      0 0 5px rgba(33, 255, 98, 0.8),
+      0 0 14px rgba(33, 255, 98, 0.24);
+  }
+  50% {
+    box-shadow:
+      0 0 10px rgba(33, 255, 98, 1),
+      0 0 22px rgba(33, 255, 98, 0.38);
+  }
+}
+
+@keyframes threat-plus-dot-danger {
+  0%,
+  100% {
+    box-shadow: 0 0 6px rgba(255, 51, 85, 0.8);
+  }
+  50% {
+    box-shadow:
+      0 0 12px rgba(255, 51, 85, 1),
+      0 0 20px rgba(255, 51, 85, 0.3);
+  }
+}
+
+@keyframes threat-plus-panel-scan-opacity {
+  0%,
+  80%,
+  100% {
+    opacity: 0.48;
+  }
+  81% {
+    opacity: 0.66;
+  }
+  83% {
+    opacity: 0.32;
+  }
+  85% {
+    opacity: 0.56;
+  }
+}
+
+@keyframes threat-plus-panel-corners {
+  0%,
+  100% {
+    box-shadow: inset 0 0 18px rgba(33, 255, 98, 0.08);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 22px rgba(33, 255, 98, 0.13),
+      inset 0 0 34px rgba(255, 51, 85, 0.035);
+  }
+}
+
+@keyframes threat-plus-step-scan {
+  0%,
+  18% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  88%,
+  100% {
+    transform: translateX(390%);
+    opacity: 0;
+  }
+}
+
+@keyframes threat-plus-id-blink {
+  0%,
+  91%,
+  100% {
+    filter: brightness(1);
+  }
+  92% {
+    filter: brightness(1.8);
+  }
+  94% {
+    filter: brightness(0.72);
+  }
+  96% {
+    filter: brightness(1.22);
+  }
+}
+
+@keyframes threat-plus-drop-alert {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes threat-plus-danger-caption {
+  0%,
+  57%,
+  100% {
+    opacity: 0.68;
+  }
+  58% {
+    opacity: 1;
+  }
+  61% {
+    opacity: 0.28;
+  }
+  64% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes threat-plus-drop-grid {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 120px 120px;
+  }
+}
+
+@keyframes threat-plus-icon-hold {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(-1px);
+    opacity: 0.96;
+  }
+}
+
+@keyframes threat-plus-active-tab {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes threat-plus-tab-sweep {
+  0%,
+  42% {
+    transform: translateX(-110%);
+  }
+  72%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+@keyframes threat-plus-check-confirm {
+  0%,
+  100% {
+    border-color: rgba(33, 255, 98, 0.6);
+  }
+  50% {
+    border-color: rgba(255, 191, 47, 0.45);
+  }
+}
+
+@keyframes threat-plus-input-lock {
+  0%,
+  100% {
+    border-color: rgba(33, 255, 98, 0.72);
+  }
+  50% {
+    border-color: rgba(255, 191, 47, 0.52);
+  }
+}
+
+@keyframes threat-plus-data-scan {
+  0%,
+  30% {
+    transform: translateX(-120%);
+  }
+  68%,
+  100% {
+    transform: translateX(580%);
+  }
+}
+
+@keyframes threat-plus-amber-pulse {
+  0%,
+  100% {
+    text-shadow: 0 0 7px rgba(255, 191, 47, 0.42);
+  }
+  50% {
+    text-shadow:
+      0 0 12px rgba(255, 191, 47, 0.66),
+      0 0 20px rgba(255, 51, 85, 0.12);
+  }
+}
+
+@keyframes threat-plus-attack-heartbeat {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  45% {
+    filter: brightness(1.1);
+  }
+  50% {
+    filter: brightness(1.28);
+  }
+  55% {
+    filter: brightness(0.92);
+  }
+  62% {
+    filter: brightness(1.16);
+  }
+}
+
+@keyframes threat-plus-button-sweep-fast {
+  0%,
+  38% {
+    transform: translateX(-130%);
+  }
+  58% {
+    transform: translateX(130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes threat-plus-armed-blink {
+  0%,
+  62%,
+  100% {
+    opacity: 0.48;
+  }
+  63% {
+    opacity: 1;
+  }
+  66% {
+    opacity: 0.18;
+  }
+  70% {
+    opacity: 0.86;
+  }
+}
+
+@keyframes threat-plus-icon-twitch {
+  0%,
+  80%,
+  100% {
+    transform: translate(0, 0);
+  }
+  82% {
+    transform: translate(1px, -1px);
+  }
+  84% {
+    transform: translate(-1px, 0);
+  }
+  86% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes threat-plus-stop-alarm {
+  0%,
+  100% {
+    box-shadow:
+      0 0 12px rgba(255, 51, 85, 0.34),
+      inset 0 0 18px rgba(255, 51, 85, 0.08);
+  }
+  50% {
+    box-shadow:
+      0 0 20px rgba(255, 51, 85, 0.58),
+      0 0 28px rgba(255, 191, 47, 0.12),
+      inset 0 0 22px rgba(255, 51, 85, 0.12);
+  }
+}
+
+@keyframes threat-plus-active-panel-shake {
+  0%,
+  93%,
+  100% {
+    transform: translate(0, 0);
+  }
+  94% {
+    transform: translate(0.5px, 0);
+  }
+  95% {
+    transform: translate(-0.5px, 0);
+  }
+  96% {
+    transform: translate(0, 0.35px);
+  }
+  97% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes threat-plus-stat-sweep {
+  0%,
+  44% {
+    transform: translateX(-120%);
+  }
+  72%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes threat-plus-stat-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.16);
+  }
+}
+
+@keyframes threat-plus-progress-scan {
+  0%,
+  28% {
+    transform: translateX(-110%);
+  }
+  60%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+@keyframes threat-plus-progress-danger {
+  0%,
+  83%,
+  100% {
+    box-shadow: 0 0 10px rgba(33, 255, 98, 0.52);
+  }
+  84% {
+    box-shadow:
+      0 0 12px rgba(255, 191, 47, 0.58),
+      0 0 20px rgba(255, 51, 85, 0.16);
+  }
+  87% {
+    box-shadow: 0 0 8px rgba(33, 255, 98, 0.44);
+  }
+}
+
+@keyframes threat-plus-trace-blink {
+  0%,
+  64%,
+  100% {
+    opacity: 0.42;
+  }
+  65% {
+    opacity: 0.9;
+  }
+  68% {
+    opacity: 0.22;
+  }
+  72% {
+    opacity: 0.74;
+  }
+}
+
+@keyframes threat-plus-current-data {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes threat-plus-monitoring-blink {
+  0%,
+  60%,
+  100% {
+    opacity: 0.5;
+  }
+  61% {
+    opacity: 0.92;
+  }
+  64% {
+    opacity: 0.25;
+  }
+  68% {
+    opacity: 0.74;
+  }
+}
+
+@keyframes threat-plus-terminal-scan {
+  0% {
+    transform: translateY(-90px);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes threat-plus-line-microflicker {
+  0%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.86;
+  }
+  98% {
+    opacity: 1;
+  }
+}
+
+@keyframes threat-plus-found-flash {
+  0%,
+  100% {
+    text-shadow: 0 0 8px rgba(255, 191, 47, 0.6);
+  }
+  50% {
+    text-shadow:
+      0 0 16px rgba(255, 191, 47, 0.85),
+      0 0 24px rgba(33, 255, 98, 0.18);
+  }
+}
+
+@keyframes threat-plus-result-grid {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 30px 30px;
+  }
+}
+
+@keyframes threat-plus-result-radar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes threat-plus-failed-border {
+  0%,
+  100% {
+    border-color: rgba(255, 51, 85, 0.78);
+  }
+  50% {
+    border-color: rgba(255, 191, 47, 0.64);
+  }
+}
+
+@keyframes threat-plus-password-reveal {
+  0%,
+  100% {
+    filter: brightness(1);
+    transform: translateX(0);
+  }
+  50% {
+    filter: brightness(1.24);
+    transform: translateX(0.5px);
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   HACKER MYSTERY ALERT — NO LOG JUMP PATCH
+   - Nâng cấp từ bản Hacker Threat Plus.
+   - Tắt hiệu ứng kéo/rung làm System Log bị nhảy lên xuống.
+   - Thêm cảnh báo, mã bí ẩn và hiệu ứng hacker nhưng không phủ mờ chữ.
+   - Dán block này xuống CUỐI CSS hiện tại.
+   ════════════════════════════════════════════════════════════════ */
+
+:root {
+  --mystery-green: #00ff41;
+  --mystery-green-soft: rgba(0, 255, 65, 0.18);
+  --mystery-green-line: rgba(0, 255, 65, 0.34);
+  --mystery-amber: #ffbd2e;
+  --mystery-amber-soft: rgba(255, 189, 46, 0.18);
+  --mystery-red: #ff3157;
+  --mystery-red-soft: rgba(255, 49, 87, 0.18);
+  --mystery-black: rgba(0, 0, 0, 0.72);
+}
+
+/* 1) FIX: không để System Log / terminal bị kéo lên xuống */
+.terminal,
+.term-body,
+.term-line,
+.term-line::before,
+.term-line::after {
+  transform: none !important;
+}
+
+.term-body::before {
+  display: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+.terminal::before {
+  display: none !important;
+}
+
+.term-line {
+  animation: mystery-line-static-flicker 5.8s steps(1) infinite !important;
+}
+
+.term-line.warn {
+  animation: mystery-warn-flicker 1.35s steps(1) infinite !important;
+}
+
+.term-line.error {
+  animation: mystery-error-flicker 1s steps(1) infinite !important;
+}
+
+.term-line.found {
+  animation: mystery-found-alert 1.25s steps(1) infinite !important;
+}
+
+body:has(.btn-stop:not(.hidden)) .panel {
+  transform: none !important;
+  animation:
+    mystery-panel-breathe 2.4s ease-in-out infinite,
+    mystery-panel-danger-border 1.2s steps(1) infinite !important;
+}
+
+/* 2) Background hacker: thêm mã bí ẩn ở nền, nằm sau app nên không làm mờ chữ */
+body::before {
+  content: "0x7A 0xF1 0x09 // GHOST TRACE // NULL ROUTE // SIGMA-13";
+  position: fixed;
+  left: 18px;
+  right: 18px;
+  bottom: 12px;
+  z-index: 1;
+  pointer-events: none;
+  color: rgba(0, 255, 65, 0.12);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.25);
+  animation: mystery-bg-code-blink 3.5s steps(1) infinite;
+}
+
+body::after {
+  opacity: 0.58 !important;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 255, 65, 0.026) 46%,
+      rgba(255, 49, 87, 0.032) 50%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 0 44%,
+      rgba(0, 255, 65, 0.034) 45%,
+      transparent 47%
+    ) !important;
+  background-size:
+    320px 100%,
+    620px 620px !important;
+}
+
+/* 3) Header: thêm cảnh báo hacker rõ hơn nhưng gọn */
+.header::before {
+  content: "SECURITY CORE // THREAT WATCH" !important;
+  color: var(--mystery-amber) !important;
+  opacity: 0.92;
+  animation: mystery-alert-text 1.55s steps(1) infinite !important;
+}
+
+.header::after {
+  content: "0xA7F9 // ENCRYPTED CHANNEL // WATCHDOG ONLINE";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border: 1px solid rgba(0, 255, 65, 0.24);
+  background: rgba(0, 10, 0, 0.88);
+  color: rgba(0, 255, 65, 0.62);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 7px rgba(0, 255, 65, 0.25);
+  animation: mystery-code-chip 2.8s steps(1) infinite;
+}
+
+.header-glitch {
+  filter: drop-shadow(0 0 6px rgba(0, 255, 65, 0.38));
+  animation:
+    glitch-anim 4s infinite,
+    mystery-title-danger 2.6s steps(1) infinite !important;
+}
+
+/* 4) Panel: hiệu ứng nguy hiểm nhưng không phủ mờ nội dung */
+.panel {
+  border-color: rgba(0, 255, 65, 0.62) !important;
+  box-shadow:
+    inset 0 0 24px rgba(0, 255, 65, 0.045),
+    0 0 0 1px rgba(0, 255, 65, 0.1),
+    0 0 22px rgba(0, 255, 65, 0.13),
+    0 0 38px rgba(255, 49, 87, 0.045) !important;
+}
+
+.panel::before {
+  opacity: 0.38 !important;
+  background:
+    linear-gradient(
+      115deg,
+      transparent 0%,
+      rgba(0, 255, 65, 0.07) 45%,
+      rgba(255, 189, 46, 0.045) 48%,
+      rgba(255, 49, 87, 0.035) 51%,
+      transparent 57%
+    ),
+    repeating-linear-gradient(
+      135deg,
+      rgba(0, 255, 65, 0.022) 0 1px,
+      transparent 1px 16px
+    ) !important;
+}
+
+.panel::after {
+  border-color: rgba(0, 255, 65, 0.32) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 255, 65, 0.03),
+    0 0 16px rgba(0, 255, 65, 0.06) !important;
+}
+
+/* mã bí ẩn ở từng section, dùng step-title để không phá layout */
+.step-title {
+  position: relative;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.38);
+}
+
+.step-title::after {
+  content: " // SIG:4F-A9";
+  margin-left: 8px;
+  color: rgba(255, 189, 46, 0.54);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  animation: mystery-sig-blink 2.4s steps(1) infinite;
+}
+
+.step:nth-of-type(2) .step-title::after {
+  content: " // HASH:NULL";
+}
+
+.step:nth-of-type(3) .step-title::after {
+  content: " // ARM:READY";
+  color: rgba(255, 49, 87, 0.62);
+}
+
+.step-header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 49, 87, 0.75),
+    rgba(0, 255, 65, 0.55),
+    transparent
+  );
+  opacity: 0.75;
+  animation: mystery-underwire 1.8s ease-in-out infinite;
+}
+
+/* 5) Drop-zone: thêm cảm giác vùng nhập liệu đang bị khóa/quét */
+.drop-zone {
+  background:
+    linear-gradient(180deg, rgba(0, 255, 65, 0.025), rgba(0, 0, 0, 0.04)),
+    repeating-linear-gradient(
+      135deg,
+      rgba(0, 255, 65, 0.025) 0 1px,
+      transparent 1px 18px
+    ) !important;
+}
+
+.drop-zone::after {
+  content: "DROP / IMPORT ZONE" !important;
+  color: rgba(255, 49, 87, 0.62) !important;
+  animation: mystery-danger-caption 1.4s steps(1) infinite !important;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: rgba(255, 189, 46, 0.92) !important;
+  box-shadow:
+    inset 0 0 18px rgba(255, 189, 46, 0.055),
+    0 0 18px rgba(255, 189, 46, 0.18),
+    0 0 24px rgba(0, 255, 65, 0.14) !important;
+}
+
+/* 6) Buttons: cảnh báo mạnh hơn, nhưng chỉ bằng glow/nhấp nháy */
+.btn-crack:not(:disabled) {
+  border-color: rgba(0, 255, 65, 0.92) !important;
+  background:
+    linear-gradient(135deg, rgba(0, 34, 10, 0.98), rgba(0, 75, 20, 0.92)),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 16px,
+      rgba(0, 255, 65, 0.08) 16px 17px
+    ) !important;
+  box-shadow:
+    0 0 0 1px rgba(0, 255, 65, 0.18),
+    0 0 16px rgba(0, 255, 65, 0.36),
+    0 0 28px rgba(255, 49, 87, 0.08),
+    inset 0 0 18px rgba(0, 255, 65, 0.09) !important;
+  animation:
+    mystery-attack-pulse 1.5s ease-in-out infinite,
+    mystery-attack-warning 4s steps(1) infinite !important;
+}
+
+.btn-crack:not(:disabled)::after {
+  content: "ARMED // 0xFF" !important;
+  color: rgba(255, 189, 46, 0.82) !important;
+}
+
+.btn-crack:not(:disabled):hover {
+  transform: translateY(-1px) !important;
+  filter: brightness(1.12);
+}
+
+.btn-stop:not(.hidden) {
+  animation:
+    mystery-stop-critical 0.75s steps(1) infinite,
+    threat-plus-stop-alarm 1.05s ease-in-out infinite !important;
+}
+
+.btn-stop:not(.hidden)::after {
+  content: "CRITICAL";
+  position: absolute;
+  right: 10px;
+  top: 6px;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 189, 46, 0.84);
+  animation: mystery-sig-blink 0.9s steps(1) infinite;
+}
+
+/* 7) Input / checkbox: giống hệ thống terminal hơn */
+.inp:focus {
+  border-color: rgba(255, 189, 46, 0.85) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 189, 46, 0.14),
+    0 0 12px rgba(255, 189, 46, 0.18),
+    inset 0 0 14px rgba(0, 255, 65, 0.04) !important;
+}
+
+.cb:has(input:checked) {
+  box-shadow:
+    0 0 10px rgba(0, 255, 65, 0.18),
+    inset 0 0 12px rgba(0, 255, 65, 0.06) !important;
+}
+
+/* 8) Progress: thêm code scan ngang, không động vào log */
+.progress-wrap {
+  box-shadow:
+    inset 0 0 18px rgba(0, 255, 65, 0.08),
+    0 0 14px rgba(0, 255, 65, 0.18),
+    0 0 22px rgba(255, 49, 87, 0.055) !important;
+}
+
+.progress-wrap::after {
+  content: "CRC // BLOCK // WATCH";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  z-index: 4;
+  transform: translateY(-50%);
+  color: rgba(255, 189, 46, 0.62);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  pointer-events: none;
+  animation: mystery-progress-code 1.6s steps(1) infinite;
+}
+
+.progress-bar {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 75, 18, 0.94),
+      rgba(0, 255, 65, 0.86),
+      rgba(255, 189, 46, 0.72)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 12px,
+      rgba(0, 0, 0, 0.28) 12px 14px
+    ) !important;
+}
+
+/* 9) Terminal: thêm code bí ẩn dạng HUD nhưng KHÔNG kéo nội dung log */
+.terminal {
+  overflow: hidden;
+  border-color: rgba(0, 255, 65, 0.55) !important;
+  box-shadow:
+    inset 0 0 18px rgba(0, 255, 65, 0.045),
+    0 0 16px rgba(0, 255, 65, 0.13),
+    0 0 26px rgba(255, 49, 87, 0.055) !important;
+}
+
+.term-header {
+  position: relative;
+}
+
+.term-header::after {
+  content: "WATCHDOG // 0x7E // LIVE";
+  margin-left: auto;
+  color: rgba(255, 189, 46, 0.7);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 7px rgba(255, 189, 46, 0.28);
+  animation: mystery-terminal-chip 1.45s steps(1) infinite;
+}
+
+.terminal::after {
+  content: "SYS:0x04F9\\A7\A TRACE:NOISE\\00\A KERNEL:GHOST\\13\A AUTH:LOCKED\\X\A CRC:####\\##";
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  z-index: 1;
+  pointer-events: none;
+  white-space: pre;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.45;
+  letter-spacing: 0.12em;
+  color: rgba(0, 255, 65, 0.13);
+  text-shadow: 0 0 9px rgba(0, 255, 65, 0.18);
+  animation: mystery-terminal-code-opacity 2.2s steps(1) infinite;
+}
+
+.term-body {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.74), rgba(0, 10, 0, 0.72)),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 255, 65, 0.018) 0 1px,
+      transparent 1px 20px
+    ) !important;
+}
+
+.term-line {
+  position: relative;
+  z-index: 2;
+}
+
+.term-line.warn::after,
+.term-line.error::after,
+.term-line.found::after {
+  margin-left: 8px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+
+.term-line.warn::after {
+  content: "[WARN]";
+  color: var(--mystery-amber);
+}
+
+.term-line.error::after {
+  content: "[ALERT]";
+  color: var(--mystery-red);
+}
+
+.term-line.found::after {
+  content: "[MATCH]";
+  color: var(--mystery-amber);
+}
+
+/* 10) Khi đang chạy: tăng cảnh báo nhưng không rung layout */
+body:has(.btn-stop:not(.hidden)) .header::before {
+  content: "ACTIVE THREAT // WATCHDOG LOCKED" !important;
+  color: var(--mystery-red) !important;
+  animation: mystery-active-threat-label 0.9s steps(1) infinite !important;
+}
+
+body:has(.btn-stop:not(.hidden)) .terminal {
+  border-color: rgba(255, 49, 87, 0.62) !important;
+  box-shadow:
+    inset 0 0 22px rgba(255, 49, 87, 0.05),
+    0 0 18px rgba(255, 49, 87, 0.16),
+    0 0 28px rgba(0, 255, 65, 0.12) !important;
+}
+
+body:has(.btn-stop:not(.hidden)) .panel::after {
+  border-color: rgba(255, 49, 87, 0.38) !important;
+}
+
+body:has(.btn-stop:not(.hidden)) .step:nth-of-type(3) .step-title::after {
+  content: " // ACTIVE";
+  color: rgba(255, 49, 87, 0.82);
+}
+
+/* 11) Result: giữ rõ chữ, tăng cảm giác hệ thống báo kết quả */
+.result-banner {
+  position: relative;
+  overflow: hidden;
+}
+
+.result-banner::after {
+  content: "ACCESS EVENT // FINAL TRACE";
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  color: rgba(255, 189, 46, 0.68);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  animation: mystery-terminal-chip 1.2s steps(1) infinite;
+}
+
+/* Keyframes */
+@keyframes mystery-line-static-flicker {
+  0%,
+  94%,
+  100% {
+    opacity: 1;
+    text-shadow: none;
+  }
+  95% {
+    opacity: 0.9;
+    text-shadow: 0 0 6px rgba(0, 255, 65, 0.16);
+  }
+  97% {
+    opacity: 1;
+  }
+}
+
+@keyframes mystery-warn-flicker {
+  0%,
+  62%,
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 7px rgba(255, 189, 46, 0.26);
+  }
+  63% {
+    opacity: 0.75;
+  }
+  66% {
+    opacity: 1;
+  }
+}
+
+@keyframes mystery-error-flicker {
+  0%,
+  48%,
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 9px rgba(255, 49, 87, 0.36);
+  }
+  49% {
+    opacity: 0.66;
+    text-shadow: 0 0 15px rgba(255, 49, 87, 0.56);
+  }
+  52% {
+    opacity: 1;
+  }
+}
+
+@keyframes mystery-found-alert {
+  0%,
+  100% {
+    text-shadow: 0 0 9px rgba(255, 189, 46, 0.48);
+  }
+  50% {
+    text-shadow:
+      0 0 18px rgba(255, 189, 46, 0.74),
+      0 0 24px rgba(0, 255, 65, 0.18);
+  }
+}
+
+@keyframes mystery-panel-breathe {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.04);
+  }
+}
+
+@keyframes mystery-panel-danger-border {
+  0%,
+  88%,
+  100% {
+    border-color: rgba(0, 255, 65, 0.62);
+  }
+  89% {
+    border-color: rgba(255, 49, 87, 0.72);
+  }
+  92% {
+    border-color: rgba(255, 189, 46, 0.72);
+  }
+  95% {
+    border-color: rgba(0, 255, 65, 0.66);
+  }
+}
+
+@keyframes mystery-bg-code-blink {
+  0%,
+  76%,
+  100% {
+    opacity: 0.65;
+  }
+  77% {
+    opacity: 0.25;
+  }
+  79% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes mystery-alert-text {
+  0%,
+  64%,
+  100% {
+    opacity: 0.86;
+  }
+  65% {
+    opacity: 1;
+    color: var(--mystery-red);
+  }
+  68% {
+    opacity: 0.62;
+  }
+  72% {
+    opacity: 0.9;
+    color: var(--mystery-amber);
+  }
+}
+
+@keyframes mystery-active-threat-label {
+  0%,
+  100% {
+    opacity: 0.95;
+    text-shadow: 0 0 9px rgba(255, 49, 87, 0.55);
+  }
+  50% {
+    opacity: 0.68;
+    text-shadow: 0 0 16px rgba(255, 49, 87, 0.75);
+  }
+}
+
+@keyframes mystery-code-chip {
+  0%,
+  70%,
+  100% {
+    opacity: 0.62;
+  }
+  71% {
+    opacity: 0.2;
+  }
+  73% {
+    opacity: 0.88;
+  }
+}
+
+@keyframes mystery-title-danger {
+  0%,
+  92%,
+  100% {
+    letter-spacing: 0.15em;
+  }
+  93% {
+    letter-spacing: 0.17em;
+  }
+  95% {
+    letter-spacing: 0.145em;
+  }
+}
+
+@keyframes mystery-sig-blink {
+  0%,
+  67%,
+  100% {
+    opacity: 0.58;
+  }
+  68% {
+    opacity: 1;
+  }
+  71% {
+    opacity: 0.3;
+  }
+  75% {
+    opacity: 0.74;
+  }
+}
+
+@keyframes mystery-underwire {
+  0%,
+  100% {
+    opacity: 0.28;
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 0.78;
+    filter: brightness(1.32);
+  }
+}
+
+@keyframes mystery-danger-caption {
+  0%,
+  58%,
+  100% {
+    opacity: 0.5;
+  }
+  59% {
+    opacity: 0.9;
+  }
+  62% {
+    opacity: 0.2;
+  }
+  68% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes mystery-attack-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(0, 255, 65, 0.18),
+      0 0 16px rgba(0, 255, 65, 0.34),
+      0 0 28px rgba(255, 49, 87, 0.08),
+      inset 0 0 18px rgba(0, 255, 65, 0.08);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(255, 189, 46, 0.18),
+      0 0 22px rgba(0, 255, 65, 0.46),
+      0 0 34px rgba(255, 49, 87, 0.12),
+      inset 0 0 22px rgba(0, 255, 65, 0.1);
+  }
+}
+
+@keyframes mystery-attack-warning {
+  0%,
+  82%,
+  100% {
+    filter: brightness(1);
+  }
+  83% {
+    filter: brightness(1.18);
+  }
+  86% {
+    filter: brightness(0.94);
+  }
+  90% {
+    filter: brightness(1.1);
+  }
+}
+
+@keyframes mystery-stop-critical {
+  0%,
+  100% {
+    border-color: rgba(255, 49, 87, 0.85);
+  }
+  50% {
+    border-color: rgba(255, 189, 46, 0.9);
+  }
+}
+
+@keyframes mystery-progress-code {
+  0%,
+  60%,
+  100% {
+    opacity: 0.42;
+  }
+  61% {
+    opacity: 0.85;
+  }
+  65% {
+    opacity: 0.22;
+  }
+  70% {
+    opacity: 0.62;
+  }
+}
+
+@keyframes mystery-terminal-chip {
+  0%,
+  74%,
+  100% {
+    opacity: 0.64;
+  }
+  75% {
+    opacity: 0.24;
+  }
+  78% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes mystery-terminal-code-opacity {
+  0%,
+  100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 0.52;
+  }
+}
+
+/* Mobile: giảm chữ mã bí ẩn để khỏi rối */
+@media (max-width: 700px) {
+  body::before,
+  .header::after,
+  .terminal::after,
+  .step-title::after,
+  .progress-wrap::after {
+    display: none !important;
+  }
+
+  .term-header::after {
+    content: "LIVE";
+    font-size: 8px;
+  }
+}
+
+/* Người dùng bật reduced motion: tắt nhấp nháy mạnh */
+@media (prefers-reduced-motion: reduce) {
+  .term-line,
+  .term-line.warn,
+  .term-line.error,
+  .term-line.found,
+  .btn-crack:not(:disabled),
+  .btn-stop:not(.hidden),
+  .panel,
+  .header::before,
+  .header::after,
+  .terminal::after,
+  .term-header::after {
+    animation: none !important;
+  }
+}
